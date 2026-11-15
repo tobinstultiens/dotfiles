@@ -86,6 +86,11 @@ BrightnessWidget {
                     active: root.open
                 }
 
+                HueWidget {
+                    width: parent.width
+                    active: root.open
+                }
+
                 MediaWidget {
                     width: parent.width
                 }

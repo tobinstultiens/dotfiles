@@ -32,6 +32,9 @@ PanelWindow {
         property bool wifiEnabled:  true
         property bool loading:      false
         property bool scanning:     false
+        property bool toggling:     false   // wifi radio on/off in flight
+        property string pendingSsid: ""     // network being (dis)connected
+        readonly property bool busy: toggling || pendingSsid !== ""
         property string _buf:       ""
         property string _wifiBuf:   ""
 
@@ -41,16 +44,22 @@ PanelWindow {
         }
 
         function connect(ssid) {
+            if (busy) return
+            pendingSsid = ssid
             connectProc.command = ["bash", "-c",
                 "nmcli dev wifi connect \"" + ssid.replace(/"/g, '\\"') + "\" 2>/dev/null || true"]
             connectProc.running = true
         }
 
-        function disconnect() {
+        function disconnect(ssid) {
+            if (busy) return
+            pendingSsid = ssid
             disconnectProc.running = true
         }
 
         function toggleWifi() {
+            if (busy) return
+            toggling = true
             toggleProc.command = ["nmcli", "radio", "wifi", wifiEnabled ? "off" : "on"]
             toggleProc.running = true
         }
@@ -99,6 +108,8 @@ PanelWindow {
                     networkList.networks = nets
                     networkList.loading  = false
                     networkList._buf     = ""
+                    if (!connectProc.running && !disconnectProc.running)
+                        networkList.pendingSsid = ""
                 }
             }
 
@@ -115,7 +126,14 @@ PanelWindow {
 
             Process {
                 id: toggleProc
-                onExited: networkList.refresh()
+                onExited: (exitCode, exitStatus) => {
+                    var turnedOn = exitCode === 0 && !networkList.wifiEnabled
+                    if (exitCode === 0) networkList.wifiEnabled = !networkList.wifiEnabled
+                    networkList.toggling = false
+                    // A freshly enabled radio has nothing listed yet — scan for it
+                    if (turnedOn) networkList.rescan()
+                    else          networkList.refresh()
+                }
             }
 
             Process {
@@ -171,27 +189,49 @@ PanelWindow {
                 // WiFi on/off pill
                 Rectangle {
                     id: wifiSwitch
+                    // Flip immediately on click; the spinner shows it is still settling
+                    readonly property bool checked: networkList.wifiEnabled !== networkList.toggling
                     anchors.verticalCenter: parent.verticalCenter
                     width: 44; height: 24; radius: 12
-                    color: networkList.wifiEnabled
-                           ? Qt.rgba(Colors.green.r, Colors.green.g, Colors.green.b, 0.2)
-                           : Colors.surface0
+                    color: checked
+                           ? Qt.rgba(Colors.green.r, Colors.green.g, Colors.green.b,
+                                     networkList.toggling ? 0.1 : 0.2)
+                           : wifiSwitchArea.containsMouse && !networkList.busy ? Colors.surface1 : Colors.surface0
                     border.width: 1
-                    border.color: networkList.wifiEnabled ? Colors.green : Colors.surface2
+                    border.color: checked ? Colors.green : Colors.surface2
+                    scale: wifiSwitchArea.pressed ? 0.94 : 1
+                    Behavior on scale        { NumberAnimation { duration: 90 } }
                     Behavior on color        { ColorAnimation { duration: 200 } }
                     Behavior on border.color { ColorAnimation { duration: 200 } }
 
-                    Rectangle {
-                        width: 16; height: 16; radius: 8
+                    Item {
+                        width: 16; height: 16
                         anchors.verticalCenter: parent.verticalCenter
-                        x: networkList.wifiEnabled ? 24 : 4
-                        color: networkList.wifiEnabled ? Colors.green : Colors.overlay1
-                        Behavior on x     { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-                        Behavior on color { ColorAnimation  { duration: 200 } }
+                        x: wifiSwitch.checked ? 24 : 4
+                        Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: networkList.toggling ? 6 : 16
+                            height: width; radius: width / 2
+                            color: wifiSwitch.checked ? Colors.green : Colors.overlay1
+                            Behavior on width { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                            Behavior on color { ColorAnimation  { duration: 200 } }
+                        }
+
+                        Spinner {
+                            anchors.fill: parent
+                            color: Colors.green
+                            running: networkList.toggling
+                        }
                     }
 
                     MouseArea {
+                        id: wifiSwitchArea
                         anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: !networkList.busy
+                        cursorShape: Qt.PointingHandCursor
                         onClicked: networkList.toggleWifi()
                     }
                 }
@@ -204,6 +244,7 @@ PanelWindow {
                 Item {
                     id: netItem
                     required property var modelData
+                    readonly property bool pending: networkList.pendingSsid === modelData.ssid
                     width: content.width
                     implicitHeight: 32
 
@@ -254,21 +295,42 @@ PanelWindow {
                         id: connectNetBtn
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                         width: 56; height: 22; radius: 11
-                        color: netItem.modelData.active ? Colors.green : Colors.surface0
+                        color: netItem.pending ? Colors.surface0
+                             : netItem.modelData.active ? Colors.green
+                             : connectNetArea.containsMouse && !networkList.busy ? Colors.surface1
+                             : Colors.surface0
                         border.width: 1
-                        border.color: netItem.modelData.active ? Colors.green : Colors.surface2
+                        border.color: netItem.modelData.active || netItem.pending ? Colors.green : Colors.surface2
+                        // Other rows dim while one is working
+                        opacity: networkList.busy && !netItem.pending ? 0.5 : 1
+                        scale: connectNetArea.pressed ? 0.94 : 1
+                        Behavior on scale   { NumberAnimation { duration: 90 } }
+                        Behavior on color   { ColorAnimation  { duration: 150 } }
+                        Behavior on opacity { NumberAnimation { duration: 150 } }
 
                         Text {
                             anchors.centerIn: parent
+                            visible: !netItem.pending
                             text: netItem.modelData.active ? "Disconnect" : "Connect"
                             font.pixelSize: 9; font.family: "JetBrainsMono Nerd Font"
                             color: netItem.modelData.active ? Colors.base : Colors.subtext0
                         }
 
+                        Spinner {
+                            anchors.centerIn: parent
+                            width: 12; height: 12
+                            color: Colors.green
+                            running: netItem.pending
+                        }
+
                         MouseArea {
+                            id: connectNetArea
                             anchors.fill: parent
+                            hoverEnabled: true
+                            enabled: !networkList.busy
+                            cursorShape: Qt.PointingHandCursor
                             onClicked: netItem.modelData.active
-                                       ? networkList.disconnect()
+                                       ? networkList.disconnect(netItem.modelData.ssid)
                                        : networkList.connect(netItem.modelData.ssid)
                         }
                     }

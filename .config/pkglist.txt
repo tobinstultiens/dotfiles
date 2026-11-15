@@ -7,6 +7,7 @@ archipelagomw-bin
 aspnet-runtime-8.0
 base
 base-devel
+bitwarden-cli
 bizhawk-bin
 blueman
 bluez-utils
@@ -115,11 +116,9 @@ nvm
 obsidian
 opam
 openssh
-opentabletdriver
 otf-font-awesome
 pandoc-cli
 pavucontrol
-pcsx2-avx-git
 picom
 piper
 pipewire

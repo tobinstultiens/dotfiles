@@ -26,6 +26,7 @@ ShellRoot {
     QtObject { id: aps; property bool open: false; property real popupX: 8 }  // audio
     QtObject { id: bts; property bool open: false; property real popupX: 8 }  // bluetooth
     QtObject { id: nps; property bool open: false; property real popupX: 8 }  // network
+    QtObject { id: hps; property bool open: false; property real popupX: 8 }  // hue lights
 
     // One bar per screen
     Variants {
@@ -39,6 +40,7 @@ ShellRoot {
             audioPopupState:  aps
             btPopupState:     bts
             networkPopupState: nps
+            huePopupState:    hps
         }
     }
 
@@ -81,6 +83,13 @@ ShellRoot {
         open: nps.open
         popupX: nps.popupX
         onCloseRequested: nps.open = false
+    }
+
+    // Hue lights popup
+    BarHuePopup {
+        open: hps.open
+        popupX: hps.popupX
+        onCloseRequested: hps.open = false
     }
 
     // One wallpaper renderer per screen — Layer.Background, dual-image crossfade

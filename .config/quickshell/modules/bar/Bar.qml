@@ -19,6 +19,7 @@ PanelWindow {
     property QtObject audioPopupState:  null
     property QtObject btPopupState:     null
     property QtObject networkPopupState: null
+    property QtObject huePopupState:    null
 
     implicitHeight: 44
 
@@ -83,6 +84,17 @@ PanelWindow {
                 RecordingPill {
                     height: root.height
                     visible: RecorderService.running
+                }
+
+                // Hue lights — click: popup, right-click: everything on/off
+                HuePill {
+                    height: root.height
+                    onPillClicked: (x) => {
+                        if (root.huePopupState) {
+                            root.huePopupState.popupX = x
+                            root.huePopupState.open = !root.huePopupState.open
+                        }
+                    }
                 }
 
                 // VPN indicator
@@ -391,6 +403,70 @@ PanelWindow {
         }
     }
 
+    // ── Hue lights pill ─────────────────────────────────────────────────
+    component HuePill: Item {
+        id: huePillComp
+        implicitWidth: hueRect.implicitWidth
+        implicitHeight: parent.height
+        signal pillClicked(real screenX)
+
+        readonly property bool _ready: HueService.status === "ready"
+        readonly property bool _on:    _ready && HueService.anyOn
+
+        Rectangle {
+            id: hueRect
+            anchors.verticalCenter: parent.verticalCenter
+            implicitWidth: hueRow.implicitWidth + 18
+            height: Colors.pillHeight
+            radius: 8
+            color: hueArea.containsMouse ? Colors.surface1 : Colors.surface0
+            border.width: 1
+            border.color: huePillComp._on
+                          ? Qt.rgba(Colors.yellow.r, Colors.yellow.g, Colors.yellow.b, 0.5)
+                          : "transparent"
+            Behavior on color        { ColorAnimation { duration: 150 } }
+            Behavior on border.color { ColorAnimation { duration: 300 } }
+
+            Row {
+                id: hueRow
+                anchors.centerIn: parent
+                spacing: 5
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: huePillComp._on ? "󰌵" : "󰌶"
+                    font.pixelSize: 14
+                    font.family: "JetBrainsMono Nerd Font"
+                    color: huePillComp._on ? Colors.yellow : Colors.overlay1
+                    Behavior on color { ColorAnimation { duration: 300 } }
+                }
+
+                // Number of rooms with lights on
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: huePillComp._on && HueService.roomInfo.length > 1
+                    text: HueService.roomsOn
+                    font.pixelSize: 11
+                    font.family: "JetBrainsMono Nerd Font"
+                    color: Colors.yellow
+                }
+            }
+
+            MouseArea {
+                id: hueArea
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: mouse => {
+                    if (mouse.button === Qt.RightButton && huePillComp._ready)
+                        HueService.setAllOn(!HueService.anyOn)
+                    else
+                        huePillComp.pillClicked(huePillComp.mapToItem(null, 0, 0).x)
+                }
+            }
+        }
+    }
+
     // ── VPN status pill ─────────────────────────────────────────────────
     component VPNPill: Item {
         id: vpnPillComp
@@ -399,11 +475,15 @@ PanelWindow {
         signal pillClicked(real screenX)
 
         readonly property color _activeColor: {
-            if (VPNService.piaConnected && VPNService.tsConnected) return Colors.teal
-            if (VPNService.piaConnected) return Colors.green
-            if (VPNService.tsConnected)  return Colors.mauve
+            if (VPNService.piaShown && VPNService.tsShown) return Colors.teal
+            if (VPNService.piaShown) return Colors.green
+            if (VPNService.tsShown)  return Colors.mauve
             return Colors.overlay1
         }
+
+        // Something is connecting/disconnecting right now
+        readonly property bool _busy:
+            VPNService.piaTransition !== "" || VPNService.tsTransition !== ""
 
         Rectangle {
             id: vpnRect
@@ -413,7 +493,7 @@ PanelWindow {
             radius: 8
             color: Colors.surface0
             border.width: 1
-            border.color: (VPNService.anyConnected || VPNService.piaState === "Connecting")
+            border.color: (VPNService.anyConnected || vpnPillComp._busy)
                           ? Qt.rgba(vpnPillComp._activeColor.r, vpnPillComp._activeColor.g,
                                     vpnPillComp._activeColor.b, 0.5)
                           : "transparent"
@@ -424,22 +504,38 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: 5
 
-                Text {
+                Item {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "󰒄"
-                    font.pixelSize: 14
-                    font.family: "JetBrainsMono Nerd Font"
-                    color: vpnPillComp._activeColor
-                    Behavior on color { ColorAnimation { duration: 300 } }
+                    implicitWidth: vpnIcon.implicitWidth
+                    implicitHeight: vpnIcon.implicitHeight
+
+                    Text {
+                        id: vpnIcon
+                        text: "󰒄"
+                        font.pixelSize: 14
+                        font.family: "JetBrainsMono Nerd Font"
+                        color: vpnPillComp._activeColor
+                        opacity: vpnPillComp._busy ? 0 : 1
+                        Behavior on color   { ColorAnimation  { duration: 300 } }
+                        Behavior on opacity { NumberAnimation { duration: 150 } }
+                    }
+
+                    Spinner {
+                        anchors.centerIn: parent
+                        width: 12; height: 12
+                        color: vpnPillComp._activeColor
+                        running: vpnPillComp._busy
+                    }
                 }
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: {
-                        if (VPNService.piaConnected && VPNService.tsConnected) return "PIA+TS"
-                        if (VPNService.piaState === "Connecting")               return "PIA…"
-                        if (VPNService.piaConnected)                            return "PIA"
-                        if (VPNService.tsConnected)                             return "TS"
+                        if (VPNService.piaTransition !== "")         return "PIA…"
+                        if (VPNService.tsTransition !== "")          return "TS…"
+                        if (VPNService.piaShown && VPNService.tsShown) return "PIA+TS"
+                        if (VPNService.piaShown)                     return "PIA"
+                        if (VPNService.tsShown)                      return "TS"
                         return "VPN"
                     }
                     font.pixelSize: 11
