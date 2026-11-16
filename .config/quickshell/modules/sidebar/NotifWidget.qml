@@ -28,7 +28,7 @@ Item {
                     id: clearBtn
                     text: "Clear"
                     font.pixelSize: 11
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: Colors.fontFamily
                     color: Colors.overlay1
                     anchors.verticalCenter: parent.verticalCenter
 
@@ -76,7 +76,7 @@ Item {
                             Text {
                                 text: modelData.appName || ""
                                 font.pixelSize: 10
-                                font.family: "JetBrainsMono Nerd Font"
+                                font.family: Colors.fontFamily
                                 color: Colors.overlay1
                                 anchors.verticalCenter: parent.verticalCenter
                             }
@@ -84,7 +84,7 @@ Item {
                             Text {
                                 text: "󰅙"
                                 font.pixelSize: 12
-                                font.family: "JetBrainsMono Nerd Font"
+                                font.family: Colors.fontFamily
                                 color: Colors.overlay0
                                 anchors.verticalCenter: parent.verticalCenter
                                 MouseArea { anchors.fill: parent; onClicked: modelData.dismiss() }
@@ -96,7 +96,7 @@ Item {
                             text: modelData.summary || ""
                             font.pixelSize: 12
                             font.weight: Font.Medium
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Colors.fontFamily
                             color: Colors.text
                             elide: Text.ElideRight
                             visible: text !== ""
@@ -106,7 +106,7 @@ Item {
                             width: parent.width
                             text: modelData.body || ""
                             font.pixelSize: 11
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Colors.fontFamily
                             color: Colors.subtext0
                             elide: Text.ElideRight
                             maximumLineCount: 2

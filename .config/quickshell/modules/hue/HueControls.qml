@@ -1,7 +1,7 @@
 import QtQuick
 import Qs
 import "../.." 1.0
-import "../bar"
+import "../common"
 
 // Philips Hue controls shared by the bar popup and the sidebar widget.
 // Setup (find bridge → press link button → pair) happens in here too.
@@ -51,7 +51,7 @@ Item {
                 Text {
                     width: parent.width
                     wrapMode: Text.WordWrap
-                    font.pixelSize: 11; font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 11; font.family: Colors.fontFamily
                     color: Colors.subtext0
                     text: {
                         switch (HueService.status) {
@@ -68,7 +68,7 @@ Item {
                     visible: HueService.error !== ""
                     width: parent.width
                     wrapMode: Text.WordWrap
-                    font.pixelSize: 10; font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 10; font.family: Colors.fontFamily
                     color: Colors.red
                     text: HueService.error
                 }
@@ -110,7 +110,7 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Bridge unreachable"
-                font.pixelSize: 10; font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: 10; font.family: Colors.fontFamily
                 color: Colors.red
             }
 
@@ -130,7 +130,7 @@ Item {
                 id: allIcon
                 anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
                 text: HueService.anyOn ? "󱉓" : "󱉖"
-                font.pixelSize: 16; font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: 16; font.family: Colors.fontFamily
                 color: HueService.anyOn ? root.accent : Colors.overlay1
                 Behavior on color { ColorAnimation { duration: 200 } }
             }
@@ -140,11 +140,12 @@ Item {
                 text: HueService.anyOn
                       ? HueService.roomsOn + " of " + HueService.roomInfo.length + " rooms on"
                       : "Everything is off"
-                font.pixelSize: 11; font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: 11; font.family: Colors.fontFamily
                 color: Colors.subtext0
             }
 
-            HueSwitch {
+            ToggleSwitch {
+                trackColor: Colors.surface1
                 anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
                 checked: HueService.anyOn
                 accent: root.accent
@@ -200,7 +201,7 @@ Item {
                             Text {
                                 anchors.centerIn: parent
                                 text: room.st.on ? "󰌵" : "󰌶"
-                                font.pixelSize: 16; font.family: "JetBrainsMono Nerd Font"
+                                font.pixelSize: 16; font.family: Colors.fontFamily
                                 color: room.st.on ? root.accent : Colors.overlay1
                                 // Glow follows brightness
                                 opacity: room.st.on ? 0.45 + 0.55 * room.st.bri : 1
@@ -219,7 +220,7 @@ Item {
                             Text {
                                 width: parent.width
                                 text: room.modelData.name
-                                font.pixelSize: 12; font.family: "JetBrainsMono Nerd Font"
+                                font.pixelSize: 12; font.family: Colors.fontFamily
                                 color: room.st.reachable ? Colors.text : Colors.overlay1
                                 elide: Text.ElideRight
                             }
@@ -230,7 +231,7 @@ Item {
                                     : !room.st.on ? "Off"
                                     : (room.st.count > 1 ? room.st.onCount + " of " + room.st.count + " on" : "On")
                                       + (room.st.dimmable ? "  ·  " + Math.round(room.st.bri * 100) + "%" : "")
-                                font.pixelSize: 10; font.family: "JetBrainsMono Nerd Font"
+                                font.pixelSize: 10; font.family: Colors.fontFamily
                                 color: room.st.on ? root.accent : Colors.overlay0
                                 elide: Text.ElideRight
                                 Behavior on color { ColorAnimation { duration: 200 } }
@@ -241,13 +242,14 @@ Item {
                             id: chevron
                             anchors { right: roomSwitch.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
                             text: "󰅀"
-                            font.pixelSize: 16; font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 16; font.family: Colors.fontFamily
                             color: Colors.overlay1
                             rotation: room.expanded ? 180 : 0
                             Behavior on rotation { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                         }
 
-                        HueSwitch {
+                        ToggleSwitch {
+                            trackColor: Colors.surface1
                             id: roomSwitch
                             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                             checked: room.st.on
@@ -257,14 +259,16 @@ Item {
                         }
                     }
 
-                    HueSlider {
+                    ValueSlider {
                         visible: room.st.dimmable
                         width: parent.width
                         value: room.st.bri
                         accent: root.accent
                         lit: room.st.on
                         enabled: room.st.reachable
-                        onCommit: v => HueService.setRoomBri(room.modelData.id, v)
+                        from: 0.01
+                        throttle: 400
+                        onMoved: v => HueService.setRoomBri(room.modelData.id, v)
                     }
 
                     // Scenes
@@ -298,7 +302,7 @@ Item {
                                     id: chipText
                                     anchors.centerIn: parent
                                     text: chip.modelData.name
-                                    font.pixelSize: 10; font.family: "JetBrainsMono Nerd Font"
+                                    font.pixelSize: 10; font.family: Colors.fontFamily
                                     color: chip.current ? root.accent : Colors.subtext0
                                     Behavior on color { ColorAnimation { duration: 150 } }
                                 }
@@ -340,13 +344,13 @@ Item {
                                     anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                                     width: parent.width * 0.38
                                     text: lightRow.light.name
-                                    font.pixelSize: 11; font.family: "JetBrainsMono Nerd Font"
+                                    font.pixelSize: 11; font.family: Colors.fontFamily
                                     color: !lightRow.light.reachable ? Colors.overlay0
                                          : lightRow.lit ? Colors.text : Colors.subtext0
                                     elide: Text.ElideRight
                                 }
 
-                                HueSlider {
+                                ValueSlider {
                                     visible: lightRow.light.dimmable && lightRow.light.reachable
                                     anchors {
                                         left: lightName.right; leftMargin: 8
@@ -356,18 +360,21 @@ Item {
                                     value: lightRow.light.bri
                                     accent: root.accent
                                     lit: lightRow.lit
-                                    onCommit: v => HueService.setLightBri(lightRow.modelData, v)
+                                    from: 0.01
+                                    throttle: 400
+                                    onMoved: v => HueService.setLightBri(lightRow.modelData, v)
                                 }
 
                                 Text {
                                     visible: !lightRow.light.reachable
                                     anchors { left: lightName.right; leftMargin: 8; verticalCenter: parent.verticalCenter }
                                     text: "unreachable"
-                                    font.pixelSize: 10; font.family: "JetBrainsMono Nerd Font"
+                                    font.pixelSize: 10; font.family: Colors.fontFamily
                                     color: Colors.overlay0
                                 }
 
-                                HueSwitch {
+                                ToggleSwitch {
+                                    trackColor: Colors.surface1
                                     id: lightSwitch
                                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                                     small: true
@@ -387,124 +394,12 @@ Item {
             visible: HueService.status === "ready" && HueService.reachable
                      && HueService.roomInfo.length === 0
             text: "No lights found on the bridge"
-            font.pixelSize: 11; font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: 11; font.family: Colors.fontFamily
             color: Colors.overlay0
         }
     }
 
     // ── Pieces ───────────────────────────────────────────────────────────
-
-    component HueSwitch: Item {
-        id: sw
-        property bool  checked: false
-        property bool  small:   false
-        property color accent:  Colors.yellow
-        signal toggled
-
-        width:  small ? 34 : 44
-        height: small ? 18 : 24
-        opacity: enabled ? 1 : 0.4
-        scale: swArea.pressed ? 0.94 : 1
-        Behavior on scale { NumberAnimation { duration: 90 } }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: height / 2
-            color: sw.checked ? Qt.rgba(sw.accent.r, sw.accent.g, sw.accent.b, 0.25)
-                 : swArea.containsMouse ? Colors.surface2 : Colors.surface1
-            border.width: 1
-            border.color: sw.checked ? sw.accent : Colors.surface2
-            Behavior on color        { ColorAnimation { duration: 200 } }
-            Behavior on border.color { ColorAnimation { duration: 200 } }
-        }
-
-        Rectangle {
-            width: sw.height - 8; height: width; radius: width / 2
-            anchors.verticalCenter: parent.verticalCenter
-            x: sw.checked ? sw.width - width - 4 : 4
-            color: sw.checked ? sw.accent : Colors.overlay1
-            Behavior on x     { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-            Behavior on color { ColorAnimation  { duration: 200 } }
-        }
-
-        MouseArea {
-            id: swArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: sw.toggled()
-        }
-    }
-
-    // Brightness slider. Shows its own value while dragged, so polls can't
-    // yank the handle around; commits live (throttled) and on release.
-    component HueSlider: Item {
-        id: sl
-        property real  value:  0            // 0..1, from the service
-        property bool  lit:    true         // dim the fill when the light is off
-        property color accent: Colors.yellow
-        signal commit(real v)
-
-        property real _drag: 0
-        readonly property real shown: slArea.pressed ? _drag : value
-
-        implicitHeight: 16
-        opacity: enabled ? 1 : 0.4
-
-        Rectangle {
-            id: track
-            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
-            height: 5; radius: 3
-            color: Colors.surface1
-
-            Rectangle {
-                width: handle.x + handle.width / 2
-                height: parent.height; radius: parent.radius
-                color: sl.lit || slArea.pressed ? sl.accent : Colors.overlay0
-                Behavior on color { ColorAnimation { duration: 200 } }
-            }
-        }
-
-        Rectangle {
-            id: handle
-            width: slArea.pressed ? 16 : (slArea.containsMouse ? 14 : 12)
-            height: width; radius: width / 2
-            anchors.verticalCenter: parent.verticalCenter
-            x: sl.shown * (sl.width - width)
-            color: sl.lit || slArea.pressed ? sl.accent : Colors.overlay1
-            Behavior on width { NumberAnimation { duration: 100 } }
-            Behavior on color { ColorAnimation  { duration: 200 } }
-        }
-
-        Timer {
-            id: throttle
-            interval: 400
-            onTriggered: sl.commit(sl._drag)
-        }
-
-        MouseArea {
-            id: slArea
-            anchors.fill: parent
-            hoverEnabled: true
-            preventStealing: true           // keep the drag inside a Flickable
-            cursorShape: Qt.PointingHandCursor
-
-            // (not "track" — that is the id of the track Rectangle and ids win)
-            function follow(mx) {
-                sl._drag = Math.max(0.01, Math.min(1, (mx - 6) / Math.max(1, sl.width - 12)))
-            }
-            onPressed:  mouse => follow(mouse.x)
-            onPositionChanged: mouse => {
-                if (!pressed) return
-                follow(mouse.x)
-                if (!throttle.running) throttle.start()
-            }
-            onReleased: { throttle.stop(); sl.commit(sl._drag) }
-            onWheel: wheel => {
-                sl.commit(Math.max(0.01, Math.min(1, sl.value + (wheel.angleDelta.y > 0 ? 0.1 : -0.1))))
-            }
-        }
-    }
 
     component HueButton: Rectangle {
         id: btn
@@ -539,7 +434,7 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: btn.label
-                font.pixelSize: 10; font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: 10; font.family: Colors.fontFamily
                 color: btn.primary ? root.accent : Colors.subtext0
             }
         }

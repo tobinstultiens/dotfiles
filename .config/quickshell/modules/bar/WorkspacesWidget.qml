@@ -108,7 +108,7 @@ Item {
                             Text {
                                 anchors.centerIn: parent
                                 text: root.appIcon(parent.appClass)
-                                font.family: "JetBrainsMono Nerd Font"
+                                font.family: Colors.fontFamily
                                 font.pixelSize: 14
                                 color: Colors.text
                                 visible: parent.iconSrc === "" || iconImg.status !== Image.Ready

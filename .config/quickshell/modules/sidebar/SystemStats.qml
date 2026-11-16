@@ -84,7 +84,7 @@ Item {
             anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
             text: parent.icon
             font.pixelSize: 15
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: Colors.fontFamily
             color: parent.iconColor
             width: 24
             horizontalAlignment: Text.AlignHCenter

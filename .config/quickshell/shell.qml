@@ -10,23 +10,10 @@ import "modules/osd"
 import Qs
 
 ShellRoot {
-    // Shared state for the bar power menu
-    QtObject { id: pms; property bool open: false }
-
     // Shared state for the wallpaper picker
     QtObject { id: wps; property bool open: false }
 
-    // Shared state for the media popup
-    QtObject { id: mps; property bool open: false; property real popupX: 8 }
-
-    // Shared state for the VPN popup
-    QtObject { id: vps; property bool open: false; property real popupX: 8 }
-
-    // Shared state for bar popouts
-    QtObject { id: aps; property bool open: false; property real popupX: 8 }  // audio
-    QtObject { id: bts; property bool open: false; property real popupX: 8 }  // bluetooth
-    QtObject { id: nps; property bool open: false; property real popupX: 8 }  // network
-    QtObject { id: hps; property bool open: false; property real popupX: 8 }  // hue lights
+    // Bar popups keep their open state in the Popups singleton.
 
     // One bar per screen
     Variants {
@@ -34,63 +21,17 @@ ShellRoot {
         Bar {
             required property var modelData
             screen: modelData
-            powerMenuState:   pms
-            mediaPopupState:  mps
-            vpnPopupState:    vps
-            audioPopupState:  aps
-            btPopupState:     bts
-            networkPopupState: nps
-            huePopupState:    hps
         }
     }
 
-    // Power menu overlay dropdown
-    BarPowerMenu {
-        open: pms.open
-        onCloseRequested: pms.open = false
-    }
-
-    // Media player popup
-    BarMediaPopup {
-        open: mps.open
-        popupX: mps.popupX
-        onCloseRequested: mps.open = false
-    }
-
-    // VPN popup
-    BarVPNPopup {
-        open: vps.open
-        popupX: vps.popupX
-        onCloseRequested: vps.open = false
-    }
-
-    // Audio popup
-    BarAudioPopup {
-        open: aps.open
-        popupX: aps.popupX
-        onCloseRequested: aps.open = false
-    }
-
-    // Bluetooth popup
-    BarBluetoothPopup {
-        open: bts.open
-        popupX: bts.popupX
-        onCloseRequested: bts.open = false
-    }
-
-    // Network popup
-    BarNetworkPopup {
-        open: nps.open
-        popupX: nps.popupX
-        onCloseRequested: nps.open = false
-    }
-
-    // Hue lights popup
-    BarHuePopup {
-        open: hps.open
-        popupX: hps.popupX
-        onCloseRequested: hps.open = false
-    }
+    // Bar popups (one instance each; they follow the bar that opened them)
+    BarPowerMenu {}
+    BarMediaPopup {}
+    BarVPNPopup {}
+    BarAudioPopup {}
+    BarBluetoothPopup {}
+    BarNetworkPopup {}
+    BarHuePopup {}
 
     // One wallpaper renderer per screen — Layer.Background, dual-image crossfade
     Variants {
@@ -168,6 +109,13 @@ ShellRoot {
         function toggle(): void { wps.open = !wps.open }
         function show(): void   { wps.open = true }
         function hide(): void   { wps.open = false }
+    }
+
+    // qs ipc call popup toggle <power|media|vpn|audio|bluetooth|network|hue>
+    IpcHandler {
+        target: "popup"
+        function toggle(name: string): void { Popups.toggle(name, Popups.x, null) }
+        function close(): void { Popups.close() }
     }
 
     IpcHandler {

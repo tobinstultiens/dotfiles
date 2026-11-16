@@ -93,7 +93,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.modelData.appName
                         font.pixelSize: 10
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Colors.fontFamily
                         color: Colors.overlay1
                     }
                 }
@@ -102,7 +102,7 @@ Item {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     text: "󰅙"
                     font.pixelSize: 14
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: Colors.fontFamily
                     color: Colors.overlay1
                     MouseArea {
                         anchors.fill: parent
@@ -117,7 +117,7 @@ Item {
                 text: root.modelData.summary
                 font.pixelSize: 13
                 font.weight: Font.Medium
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Colors.fontFamily
                 color: root.isCritical ? Colors.red : Colors.text
                 elide: Text.ElideRight
                 visible: text !== ""
@@ -128,7 +128,7 @@ Item {
                 width: parent.width
                 text: root.modelData.body
                 font.pixelSize: 12
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Colors.fontFamily
                 color: Colors.subtext0
                 wrapMode: Text.WordWrap
                 maximumLineCount: 3
@@ -185,7 +185,7 @@ Item {
             anchors.centerIn: parent
             text: parent.modelData.text
             font.pixelSize: 11
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: Colors.fontFamily
             color: Colors.text
         }
 

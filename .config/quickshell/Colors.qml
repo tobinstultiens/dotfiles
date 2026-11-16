@@ -4,6 +4,7 @@ import QtQuick
 QtObject {
     // Shared layout values
     readonly property int pillHeight: 34
+    readonly property string fontFamily: "JetBrainsMono Nerd Font"
 
     // Catppuccin Mocha palette
     readonly property color base:     "#1e1e2e"

@@ -28,7 +28,7 @@ Item {
             anchors.centerIn: parent
             text: Math.round(root.volume * 100) + "%  " + (root.muted ? "󰋎" : "󰋋")
             font.pixelSize: 13
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: Colors.fontFamily
             color: root.muted ? Colors.overlay1 : Colors.text
         }
 

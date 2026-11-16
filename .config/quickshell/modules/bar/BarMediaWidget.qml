@@ -152,7 +152,7 @@ Item {
                         visible: !root.player || root.player.trackArtUrl === ""
                         text: "󰝚"
                         font.pixelSize: 10
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Colors.fontFamily
                         color: Colors.overlay0
                     }
                 }
@@ -190,7 +190,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.trackText(root.player)
                 font.pixelSize: 12
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Colors.fontFamily
                 color: Colors.text
             }
 
@@ -213,7 +213,7 @@ Item {
             anchors.centerIn: parent
             text: parent.icon
             font.pixelSize: parent.size
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: Colors.fontFamily
             color: parent.textColor
         }
 

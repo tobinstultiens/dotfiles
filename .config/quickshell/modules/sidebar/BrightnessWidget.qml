@@ -1,8 +1,9 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
-import QtQuick.Controls
 import Qs
+import "../.." 1.0
+import "../common"
 
 Item {
     id: root
@@ -13,7 +14,7 @@ Item {
     property int  currentBrightness: 0
     property int  maxBrightness:     0
     property real percent:           maxBrightness > 0 ? currentBrightness / maxBrightness : 0
-    property bool dragging:          false
+    readonly property bool dragging: slider.pressed
 
     onActiveChanged: if (active && maxBrightness === 0) readProc.running = true
 
@@ -81,7 +82,7 @@ Item {
                         text: "󰃠"
                         font.pixelSize: 16
                         color: Colors.yellow
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Colors.fontFamily
                     }
                     Text {
                         text: Math.round(root.percent * 100) + "%"
@@ -90,32 +91,13 @@ Item {
                     }
                 }
 
-                Slider {
+                ValueSlider {
                     id: slider
                     width: parent.width
                     from: 0.05; to: 1.0
                     value: root.percent
-                    onPressedChanged: root.dragging = pressed
-                    onMoved: root.setBrightness(value)
-
-                    background: Rectangle {
-                        x: slider.leftPadding
-                        y: slider.topPadding + slider.availableHeight / 2 - height / 2
-                        width: slider.availableWidth; height: 5; radius: 3
-                        color: Colors.surface1
-                        Rectangle {
-                            width: slider.visualPosition * parent.width
-                            height: parent.height; radius: parent.radius
-                            color: Colors.yellow
-                        }
-                    }
-
-                    handle: Rectangle {
-                        x: slider.leftPadding + slider.visualPosition * (slider.availableWidth - width)
-                        y: slider.topPadding + slider.availableHeight / 2 - height / 2
-                        width: 14; height: 14; radius: 7
-                        color: Colors.yellow
-                    }
+                    accent: Colors.yellow
+                    onMoved: v => root.setBrightness(v)
                 }
             }
         }

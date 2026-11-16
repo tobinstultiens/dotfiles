@@ -110,7 +110,7 @@ Item {
                             visible: root.artUrl === ""
                             text: "󰝚"
                             font.pixelSize: 28
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Colors.fontFamily
                             color: Colors.overlay0
                         }
                     }
@@ -128,7 +128,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: root.player ? (root.player.identity || "") : ""
                                 font.pixelSize: 10
-                                font.family: "JetBrainsMono Nerd Font"
+                                font.family: Colors.fontFamily
                                 color: Colors.overlay1
                             }
                             CavaWidget {
@@ -145,7 +145,7 @@ Item {
                             text: root.player ? (root.player.trackTitle || "Unknown") : ""
                             font.pixelSize: 14
                             font.weight: Font.Medium
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Colors.fontFamily
                             color: Colors.text
                             elide: Text.ElideRight
                         }
@@ -155,7 +155,7 @@ Item {
                             width: parent.width
                             text: root.player ? (root.player.trackArtist || "") : ""
                             font.pixelSize: 12
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Colors.fontFamily
                             color: Colors.subtext0
                             elide: Text.ElideRight
                         }
@@ -237,7 +237,7 @@ Item {
             anchors.centerIn: parent
             text: parent.icon
             font.pixelSize: parent.large ? 22 : 17
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: Colors.fontFamily
             color: !parent.active   ? Colors.overlay0
                  : parent.accent    ? "#1DB954"
                  : parent.large     ? Colors.text

@@ -33,7 +33,7 @@ Item {
             anchors.centerIn: parent
             text: root.icon + "  " + (root.device ? Math.round(root.device.percentage) : 0) + "%"
             font.pixelSize: 13
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: Colors.fontFamily
             color: Colors.text
         }
     }

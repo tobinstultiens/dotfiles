@@ -35,7 +35,7 @@ Item {
             anchors.centerIn: parent
             text: root.rewriteTitle(Hyprland.activeToplevel ? Hyprland.activeToplevel.title : "")
             font.pixelSize: 13
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: Colors.fontFamily
             color: Colors.text
         }
     }

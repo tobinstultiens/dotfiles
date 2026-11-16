@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../modules/common"
 
 // Philips Hue via the bridge's local API (v1 over HTTPS, self-signed cert → curl -k).
 // Credentials live in data/hue.json ({ip, key}) — runtime data, never `config add`ed.
@@ -47,7 +48,6 @@ QtObject {
     property var    _sceneWanted: []    // [{id, stamp}] being fetched right now
     property var    _sceneAgain: null   // {roomId, sceneId} waiting for its repeat
 
-    property string _cfgBuf:    ""
     property string _fetchBuf:  ""
     property string _findBuf:   ""
     property string _pairBuf:   ""
@@ -316,14 +316,25 @@ QtObject {
     }
 
     function _save() {
-        saveProc.command = ["python3", "-c",
-            "import sys,os,pathlib; p=pathlib.Path.home()/'.config/quickshell/data/hue.json'; " +
-            "p.parent.mkdir(parents=True,exist_ok=True); p.write_text(sys.argv[1]); os.chmod(p,0o600)",
-            JSON.stringify({ ip: bridgeIp, key: apiKey })]
-        saveProc.running = true
+        store.write(JSON.stringify({ ip: bridgeIp, key: apiKey }))
     }
 
     property var _impl: Item {
+
+        DataFile {
+            id: store
+            name: "hue.json"
+            secret: true
+            onLoaded: text => {
+                var c = {}
+                try { c = JSON.parse(text.trim() || "{}") } catch (e) {}
+                root.bridgeIp = c.ip  || ""
+                root.apiKey   = c.key || ""
+                root.status   = root.bridgeIp === "" ? "unconfigured"
+                              : root.apiKey   === "" ? "needsLink"
+                              : "ready"
+            }
+        }
 
         // Fast while a Hue UI is on screen, slow otherwise (bar pill only)
         Timer {
@@ -356,24 +367,6 @@ QtObject {
             interval: 2000
             onTriggered: if (root.status === "pairing") pairProc.running = true
         }
-
-        Process {
-            id: loadProc
-            command: ["bash", "-c", "cat ~/.config/quickshell/data/hue.json 2>/dev/null || echo '{}'"]
-            stdout: SplitParser { onRead: line => { root._cfgBuf += line } }
-            onExited: {
-                var c = {}
-                try { c = JSON.parse(root._cfgBuf.trim() || "{}") } catch (e) {}
-                root._cfgBuf  = ""
-                root.bridgeIp = c.ip  || ""
-                root.apiKey   = c.key || ""
-                root.status   = root.bridgeIp === "" ? "unconfigured"
-                              : root.apiKey   === "" ? "needsLink"
-                              : "ready"
-            }
-        }
-
-        Process { id: saveProc }
 
         // Groups and lights in one go: two JSON documents, one per line.
         Process {
@@ -518,6 +511,4 @@ QtObject {
             }
         }
     }
-
-    Component.onCompleted: loadProc.running = true
 }

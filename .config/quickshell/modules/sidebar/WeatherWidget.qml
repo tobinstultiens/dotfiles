@@ -49,13 +49,13 @@ Item {
 
                         Text {
                             text: WeatherService.currentIcon
-                            font.pixelSize: 32; font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 32; font.family: Colors.fontFamily
                             color: Colors.text
                         }
                         Text {
                             text: WeatherService.currentTemp + "°C"
                             font.pixelSize: 22; font.weight: Font.Medium
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Colors.fontFamily
                             color: Colors.text
                         }
                     }
@@ -66,20 +66,20 @@ Item {
 
                         Text {
                             text: WeatherService.currentDesc
-                            font.pixelSize: 13; font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 13; font.family: Colors.fontFamily
                             color: Colors.subtext1
                         }
                         Row {
                             spacing: 12
                             Row {
                                 spacing: 4
-                                Text { text: "󰜗"; font.pixelSize: 11; font.family: "JetBrainsMono Nerd Font"; color: Colors.overlay1; anchors.verticalCenter: parent.verticalCenter }
-                                Text { text: WeatherService.currentWind + " km/h"; font.pixelSize: 11; font.family: "JetBrainsMono Nerd Font"; color: Colors.overlay1; anchors.verticalCenter: parent.verticalCenter }
+                                Text { text: "󰜗"; font.pixelSize: 11; font.family: Colors.fontFamily; color: Colors.overlay1; anchors.verticalCenter: parent.verticalCenter }
+                                Text { text: WeatherService.currentWind + " km/h"; font.pixelSize: 11; font.family: Colors.fontFamily; color: Colors.overlay1; anchors.verticalCenter: parent.verticalCenter }
                             }
                             Row {
                                 spacing: 4
-                                Text { text: "󰖎"; font.pixelSize: 11; font.family: "JetBrainsMono Nerd Font"; color: Colors.overlay1; anchors.verticalCenter: parent.verticalCenter }
-                                Text { text: WeatherService.currentHumidity + "%"; font.pixelSize: 11; font.family: "JetBrainsMono Nerd Font"; color: Colors.overlay1; anchors.verticalCenter: parent.verticalCenter }
+                                Text { text: "󰖎"; font.pixelSize: 11; font.family: Colors.fontFamily; color: Colors.overlay1; anchors.verticalCenter: parent.verticalCenter }
+                                Text { text: WeatherService.currentHumidity + "%"; font.pixelSize: 11; font.family: Colors.fontFamily; color: Colors.overlay1; anchors.verticalCenter: parent.verticalCenter }
                             }
                         }
                     }
@@ -110,7 +110,7 @@ Item {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: root.dayLabel(modelData.date)
                                     font.pixelSize: 10
-                                    font.family: "JetBrainsMono Nerd Font"
+                                    font.family: Colors.fontFamily
                                     color: modelData.date === Qt.formatDate(new Date(), "yyyy-MM-dd")
                                            ? Colors.sapphire : Colors.overlay1
                                 }
@@ -119,7 +119,7 @@ Item {
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: modelData.icon
-                                    font.pixelSize: 16; font.family: "JetBrainsMono Nerd Font"
+                                    font.pixelSize: 16; font.family: Colors.fontFamily
                                     color: Colors.subtext1
                                 }
 
@@ -129,13 +129,13 @@ Item {
                                     spacing: 1
                                     Text {
                                         text: "↑"
-                                        font.pixelSize: 8; font.family: "JetBrainsMono Nerd Font"
+                                        font.pixelSize: 8; font.family: Colors.fontFamily
                                         color: Colors.peach
                                         anchors.verticalCenter: parent.verticalCenter
                                     }
                                     Text {
                                         text: modelData.high + "°"
-                                        font.pixelSize: 11; font.family: "JetBrainsMono Nerd Font"
+                                        font.pixelSize: 11; font.family: Colors.fontFamily
                                         color: Colors.text
                                     }
                                 }
@@ -146,13 +146,13 @@ Item {
                                     spacing: 1
                                     Text {
                                         text: "↓"
-                                        font.pixelSize: 8; font.family: "JetBrainsMono Nerd Font"
+                                        font.pixelSize: 8; font.family: Colors.fontFamily
                                         color: Colors.blue
                                         anchors.verticalCenter: parent.verticalCenter
                                     }
                                     Text {
                                         text: modelData.low + "°"
-                                        font.pixelSize: 10; font.family: "JetBrainsMono Nerd Font"
+                                        font.pixelSize: 10; font.family: Colors.fontFamily
                                         color: Colors.overlay1
                                     }
                                 }

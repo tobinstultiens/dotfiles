@@ -28,7 +28,7 @@ Item {
                 color: !root.hasBattery          ? Colors.overlay0 :
                        root.battery.percentage < 20 ? Colors.red :
                        root.battery.percentage < 50 ? Colors.yellow : Colors.green
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Colors.fontFamily
                 anchors.verticalCenter: parent.verticalCenter
             }
 

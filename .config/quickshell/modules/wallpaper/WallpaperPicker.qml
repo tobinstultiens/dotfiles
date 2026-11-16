@@ -170,7 +170,7 @@ PanelWindow {
                     font.pixelSize: 13
                     font.bold: true
                     font.letterSpacing: 2
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: Colors.fontFamily
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
@@ -192,7 +192,7 @@ PanelWindow {
                                 color: panel.selectedMonitor === modelData ? Colors.base : Colors.subtext0
                                 font.pixelSize: 11
                                 font.bold: true
-                                font.family: "JetBrainsMono Nerd Font"
+                                font.family: Colors.fontFamily
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -250,7 +250,7 @@ PanelWindow {
                                     text: modelData.name
                                     color: Colors.subtext1
                                     font.pixelSize: 10
-                                    font.family: "JetBrainsMono Nerd Font"
+                                    font.family: Colors.fontFamily
                                     elide: Text.ElideRight
                                 }
                             }

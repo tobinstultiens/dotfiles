@@ -35,7 +35,7 @@ Item {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "󰖗"
-                        font.pixelSize: 13; font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 13; font.family: Colors.fontFamily
                         color: RainService.hasRain ? Colors.blue : Colors.overlay0
                     }
 
@@ -46,7 +46,7 @@ Item {
                                  ? "Rain forecast — max " + RainService.maxMmh.toFixed(1) + " mm/h"
                                  : "No rain expected")
                               : "Loading…"
-                        font.pixelSize: 11; font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 11; font.family: Colors.fontFamily
                         color: RainService.hasRain ? Colors.subtext0 : Colors.overlay0
                     }
                 }
@@ -126,7 +126,7 @@ Item {
 
                         Text {
                             text: modelData.label
-                            font.pixelSize: 9; font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 9; font.family: Colors.fontFamily
                             color: Colors.overlay0
                             x: Math.max(0, Math.min(
                                 parent.width - implicitWidth,

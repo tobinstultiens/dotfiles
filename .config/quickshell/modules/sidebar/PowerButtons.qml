@@ -156,7 +156,7 @@ Item {
                 text: parent.parent.icon
                 font.pixelSize: 17
                 color: parent.parent.btnColor
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Colors.fontFamily
                 anchors.verticalCenter: parent.verticalCenter
             }
             Text {

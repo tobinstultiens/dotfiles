@@ -1,41 +1,21 @@
-import Quickshell.Io
 import QtQuick
 import Qs
+import "../common"
 
 Item {
     id: root
     implicitHeight: col.implicitHeight
 
-    property string _buf: ""
     property bool _loading: false
 
-    // ── File I/O ────────────────────────────────────────────────────────────
-
-    Process {
-        id: readProc
-        command: ["bash", "-c", "cat ~/.config/quickshell/data/notes.txt 2>/dev/null || true"]
-        stdout: SplitParser {
-            onRead: line => {
-                if (root._buf !== "") root._buf += "\n"
-                root._buf += line
-            }
-        }
-        onExited: {
+    DataFile {
+        id: store
+        name: "notes.txt"
+        onLoaded: text => {
             root._loading = true
-            noteEdit.text = root._buf
+            noteEdit.text = text
             root._loading = false
-            root._buf = ""
         }
-    }
-
-    Process {
-        id: writeProc
-        property string payload: ""
-        command: [
-            "python3", "-c",
-            "import sys,pathlib; p=pathlib.Path.home()/'.config/quickshell/data/notes.txt'; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(sys.argv[1])",
-            payload
-        ]
     }
 
     Timer {
@@ -43,8 +23,7 @@ Item {
         interval: 1500
         repeat: false
         onTriggered: {
-            writeProc.payload = noteEdit.text
-            writeProc.running = true
+            store.write(noteEdit.text)
         }
     }
 
@@ -92,6 +71,4 @@ Item {
             }
         }
     }
-
-    Component.onCompleted: readProc.running = true
 }

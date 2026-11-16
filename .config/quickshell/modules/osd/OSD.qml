@@ -99,7 +99,7 @@ PanelWindow {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 font.pixelSize: 18
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Colors.fontFamily
                 color: Colors.text
                 text: {
                     if (osdItem.mode === "brightness") {
@@ -145,7 +145,7 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 text: osdItem.muted ? "󰖁" : Math.round(osdItem.value * 100) + "%"
                 font.pixelSize: 12
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Colors.fontFamily
                 color: Colors.subtext1
                 width: 36
             }
@@ -156,7 +156,7 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 text: osdItem.appName
                 font.pixelSize: 10
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Colors.fontFamily
                 color: Colors.mauve
                 width: 56
                 elide: Text.ElideRight

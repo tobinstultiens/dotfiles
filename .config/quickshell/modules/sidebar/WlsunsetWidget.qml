@@ -1,8 +1,9 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
-import QtQuick.Controls
 import Qs
+import "../.." 1.0
+import "../common"
 
 Item {
     id: root
@@ -15,8 +16,6 @@ Item {
     property real nightTemp:     3000
     property real latitude:      51.2
     property real longitude:     5.7
-    property bool draggingDay:   false
-    property bool draggingNight: false
     property bool _restarting:   false
 
     onActiveChanged: if (active) pgrepProc.running = true
@@ -78,42 +77,28 @@ Item {
 
     // ── Config persistence ────────────────────────────────────────────────────
 
-    Process {
-        id: loadProc
-        command: ["bash", "-c",
-            "cat ~/.config/quickshell/data/wlsunset.json 2>/dev/null || echo '{}'"]
-        stdout: SplitParser {
-            onRead: line => {
-                try {
-                    const cfg = JSON.parse(line)
-                    if (cfg.dayTemp)   root.dayTemp   = cfg.dayTemp
-                    if (cfg.nightTemp) root.nightTemp = cfg.nightTemp
-                    if (cfg.latitude)  root.latitude  = cfg.latitude
-                    if (cfg.longitude) root.longitude = cfg.longitude
-                } catch (e) {}
-            }
+    DataFile {
+        id: store
+        name: "wlsunset.json"
+        onLoaded: text => {
+            try {
+                const cfg = JSON.parse(text.trim() || "{}")
+                if (cfg.dayTemp)   root.dayTemp   = cfg.dayTemp
+                if (cfg.nightTemp) root.nightTemp = cfg.nightTemp
+                if (cfg.latitude)  root.latitude  = cfg.latitude
+                if (cfg.longitude) root.longitude = cfg.longitude
+            } catch (e) {}
+            pgrepProc.running = true
         }
-        onExited: pgrepProc.running = true
-    }
-
-    Process {
-        id: saveProc
-        property string payload: "{}"
-        command: [
-            "python3", "-c",
-            "import sys,pathlib; p=pathlib.Path.home()/'.config/quickshell/data/wlsunset.json'; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(sys.argv[1])",
-            payload
-        ]
     }
 
     function saveConfig() {
-        saveProc.payload = JSON.stringify({
+        store.write(JSON.stringify({
             dayTemp:   Math.round(root.dayTemp),
             nightTemp: Math.round(root.nightTemp),
             latitude:  root.latitude,
             longitude: root.longitude
-        })
-        saveProc.running = true
+        }))
     }
 
     function toggle() {
@@ -144,8 +129,6 @@ Item {
             killProc.running = true
         }
     }
-
-    Component.onCompleted: loadProc.running = true
 
     // ── UI ───────────────────────────────────────────────────────────────────
 
@@ -188,7 +171,7 @@ Item {
                         Text {
                             text: root.running ? "󰖙" : "󰖔"
                             font.pixelSize: 16
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Colors.fontFamily
                             color: root.running ? Colors.peach : Colors.overlay0
                         }
 
@@ -238,7 +221,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "󰖨  Day"
                         font.pixelSize: 12
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Colors.fontFamily
                         color: Colors.text
                     }
 
@@ -251,35 +234,13 @@ Item {
                     }
                 }
 
-                Slider {
-                    id: daySlider
+                ValueSlider {
                     width: parent.width
                     from: 4000; to: 6500
                     value: root.dayTemp
-                    onPressedChanged: {
-                        root.draggingDay = pressed
-                        if (!pressed) root.saveAndRestart()
-                    }
-                    onMoved: root.dayTemp = value
-
-                    background: Rectangle {
-                        x: daySlider.leftPadding
-                        y: daySlider.topPadding + daySlider.availableHeight / 2 - height / 2
-                        width: daySlider.availableWidth; height: 5; radius: 3
-                        color: Colors.surface1
-                        Rectangle {
-                            width: daySlider.visualPosition * parent.width
-                            height: parent.height; radius: parent.radius
-                            color: Colors.peach
-                        }
-                    }
-
-                    handle: Rectangle {
-                        x: daySlider.leftPadding + daySlider.visualPosition * (daySlider.availableWidth - width)
-                        y: daySlider.topPadding + daySlider.availableHeight / 2 - height / 2
-                        width: 14; height: 14; radius: 7
-                        color: Colors.peach
-                    }
+                    accent: Colors.peach
+                    onMoved: v => root.dayTemp = v
+                    onReleased: root.saveAndRestart()
                 }
 
                 // Night temperature
@@ -291,7 +252,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "󰖔  Night"
                         font.pixelSize: 12
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Colors.fontFamily
                         color: Colors.text
                     }
 
@@ -304,35 +265,13 @@ Item {
                     }
                 }
 
-                Slider {
-                    id: nightSlider
+                ValueSlider {
                     width: parent.width
                     from: 2000; to: 5000
                     value: root.nightTemp
-                    onPressedChanged: {
-                        root.draggingNight = pressed
-                        if (!pressed) root.saveAndRestart()
-                    }
-                    onMoved: root.nightTemp = value
-
-                    background: Rectangle {
-                        x: nightSlider.leftPadding
-                        y: nightSlider.topPadding + nightSlider.availableHeight / 2 - height / 2
-                        width: nightSlider.availableWidth; height: 5; radius: 3
-                        color: Colors.surface1
-                        Rectangle {
-                            width: nightSlider.visualPosition * parent.width
-                            height: parent.height; radius: parent.radius
-                            color: Colors.peach
-                        }
-                    }
-
-                    handle: Rectangle {
-                        x: nightSlider.leftPadding + nightSlider.visualPosition * (nightSlider.availableWidth - width)
-                        y: nightSlider.topPadding + nightSlider.availableHeight / 2 - height / 2
-                        width: 14; height: 14; radius: 7
-                        color: Colors.peach
-                    }
+                    accent: Colors.peach
+                    onMoved: v => root.nightTemp = v
+                    onReleased: root.saveAndRestart()
                 }
             }
         }

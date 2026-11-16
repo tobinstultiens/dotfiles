@@ -1,6 +1,6 @@
 pragma Singleton
-import Quickshell.Io
 import QtQuick
+import "../modules/common"
 
 QtObject {
     id: root
@@ -12,12 +12,6 @@ QtObject {
 
     // Incremented on every mutation so external bindings can react
     property int _revision: 0
-
-    property string _readBuf: ""
-
-    // Signals used to cross the QtObject→inner-Item boundary
-    signal loadNeeded()
-    signal saveNeeded(string jsonData)
 
     // ── Public API ──────────────────────────────────────────────────────────
 
@@ -77,51 +71,25 @@ QtObject {
             var t = todoModel.get(i)
             arr.push({ id: t.id, date: t.date, text: t.text, done: t.done })
         }
-        saveNeeded(JSON.stringify(arr))
+        store.write(JSON.stringify(arr))
     }
 
-    // Inner Item hosts Timer/Process children (QtObject has no default data property)
+    // Inner Item hosts child objects (QtObject has no default data property)
     property var _impl: Item {
-        Connections {
-            target: root
-            function onLoadNeeded() { readProc.running = true }
-            function onSaveNeeded(jsonData) {
-                writeProc.payload = jsonData
-                writeProc.running = true
-            }
-        }
-
-        Process {
-            id: readProc
-            command: ["bash", "-c", "cat ~/.config/quickshell/data/todos.json 2>/dev/null || echo '[]'"]
-            stdout: SplitParser {
-                onRead: line => { root._readBuf += line }
-            }
-            onExited: {
+        DataFile {
+            id: store
+            name: "todos.json"
+            onLoaded: text => {
                 try {
-                    var arr = JSON.parse(root._readBuf.trim() || "[]")
+                    var arr = JSON.parse(text.trim() || "[]")
                     root.todoModel.clear()
-                    for (var i = 0; i < arr.length; i++) {
+                    for (var i = 0; i < arr.length; i++)
                         root.todoModel.append(arr[i])
-                    }
                     root._revision++
-                } catch(e) {
+                } catch (e) {
                     console.warn("TodoService: failed to parse todos.json:", e)
                 }
-                root._readBuf = ""
             }
         }
-
-        Process {
-            id: writeProc
-            property string payload: "[]"
-            command: [
-                "python3", "-c",
-                "import sys,pathlib; p=pathlib.Path.home()/'.config/quickshell/data/todos.json'; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(sys.argv[1])",
-                payload
-            ]
-        }
     }
-
-    Component.onCompleted: loadNeeded()
 }
