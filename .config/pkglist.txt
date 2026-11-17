@@ -33,6 +33,7 @@ dotnet-sdk-8.0
 dotnet-sdk-bin
 dragon-drop-git
 efibootmgr
+etcher-bin
 ethtool
 eww
 fastfetch
