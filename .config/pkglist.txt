@@ -1,4 +1,5 @@
 alsa-utils
+android-studio
 android-udev
 ansible
 ansible-lint
@@ -193,7 +194,6 @@ swayidle
 swaylock
 sxiv
 tailscale
-teamspeak
 teensy_loader_cli
 texlive-basic
 texlive-fontsrecommended
