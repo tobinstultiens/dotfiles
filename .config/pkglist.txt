@@ -19,6 +19,7 @@ cava
 chaotic-keyring
 chaotic-mirrorlist
 chromium
+code
 cpio
 cronie
 ddcutil
