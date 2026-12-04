@@ -38,7 +38,7 @@ Item {
             onWheel: e => {
                 if (root.sink && root.sink.audio) {
                     const delta = e.angleDelta.y > 0 ? 0.05 : -0.05
-                    root.sink.audio.volume = Math.max(0, Math.min(1.5, root.sink.audio.volume + delta))
+                    root.sink.audio.volume = Math.max(0, Math.min(1, root.sink.audio.volume + delta))
                 }
             }
         }

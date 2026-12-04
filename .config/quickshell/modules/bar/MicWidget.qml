@@ -40,7 +40,7 @@ Item {
             onWheel: e => {
                 if (root.source && root.source.audio) {
                     const delta = e.angleDelta.y > 0 ? 0.05 : -0.05
-                    root.source.audio.volume = Math.max(0, Math.min(1.5, root.source.audio.volume + delta))
+                    root.source.audio.volume = Math.max(0, Math.min(1, root.source.audio.volume + delta))
                 }
             }
         }
