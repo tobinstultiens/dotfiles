@@ -38,6 +38,7 @@ efibootmgr
 etcher-bin
 ethtool
 eww
+f3
 fastfetch
 feh
 feishin-git
@@ -174,6 +175,7 @@ ripgrep
 river-classic
 rofi
 rofi-games
+rpi-imager
 rsync
 rust
 satisfactory-mod-manager-bin
