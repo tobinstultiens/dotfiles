@@ -12,3 +12,4 @@ singleton RainService         1.0 ../services/RainService.qml
 singleton HueService          1.0 ../services/HueService.qml
 singleton Popups              1.0 ../services/Popups.qml
 singleton NetworkService     1.0 ../services/NetworkService.qml
+singleton MediaService        1.0 ../services/MediaService.qml

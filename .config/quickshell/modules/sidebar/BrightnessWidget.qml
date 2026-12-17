@@ -5,10 +5,13 @@ import Qs
 import "../.." 1.0
 import "../common"
 
+// Backlight slider. Hides itself on machines without a backlight.
 Item {
     id: root
-    implicitHeight: visible ? col.implicitHeight : 0
-    visible: maxBrightness > 0
+    implicitHeight: 54
+    visible: available
+
+    readonly property bool available: maxBrightness > 0
 
     property bool active:            false
     property int  currentBrightness: 0
@@ -55,50 +58,37 @@ Item {
         root.currentBrightness = Math.round(val * root.maxBrightness)
     }
 
-    Column {
-        id: col
-        width: parent.width
-        spacing: 8
+    Rectangle {
+        anchors.fill: parent
+        color: Colors.surface0
+        radius: 8
 
-        SectionHeader {
-            width: parent.width
-            label: "BRIGHTNESS"
-            accent: Colors.yellow
-        }
+        Column {
+            anchors { left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            spacing: 8
 
-        Rectangle {
-            width: parent.width
-            height: 54
-            color: Colors.surface0
-            radius: 8
-
-            Column {
-                anchors { left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            Row {
                 spacing: 8
-
-                Row {
-                    spacing: 8
-                    Text {
-                        text: "󰃠"
-                        font.pixelSize: 16
-                        color: Colors.yellow
-                        font.family: Colors.fontFamily
-                    }
-                    Text {
-                        text: Math.round(root.percent * 100) + "%"
-                        font.pixelSize: 12
-                        color: Colors.text
-                    }
+                Text {
+                    text: "󰃠"
+                    font.pixelSize: 16
+                    color: Colors.yellow
+                    font.family: Colors.fontFamily
                 }
-
-                ValueSlider {
-                    id: slider
-                    width: parent.width
-                    from: 0.05; to: 1.0
-                    value: root.percent
-                    accent: Colors.yellow
-                    onMoved: v => root.setBrightness(v)
+                Text {
+                    text: Math.round(root.percent * 100) + "%"
+                    font.pixelSize: 12
+                    color: Colors.text
                 }
+            }
+
+            ValueSlider {
+                id: slider
+                width: parent.width
+                from: 0.05; to: 1.0
+                value: root.percent
+                accent: Colors.yellow
+                onMoved: v => root.setBrightness(v)
             }
         }
     }

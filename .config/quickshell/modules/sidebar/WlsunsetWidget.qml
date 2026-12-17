@@ -5,9 +5,10 @@ import Qs
 import "../.." 1.0
 import "../common"
 
+// Night light (wlsunset): on/off and the two colour temperatures.
 Item {
     id: root
-    implicitHeight: col.implicitHeight
+    implicitHeight: card.height
 
     required property bool active
 
@@ -132,147 +133,117 @@ Item {
 
     // ── UI ───────────────────────────────────────────────────────────────────
 
-    Column {
-        id: col
+    Rectangle {
+        id: card
         width: parent.width
-        spacing: 8
+        height: cardCol.implicitHeight + 20
+        color: Colors.surface0
+        radius: 8
 
-        SectionHeader {
-            width: parent.width
-            label: "NIGHT LIGHT"
-            accent: Colors.peach
-        }
+        Column {
+            id: cardCol
+            anchors {
+                left: parent.left; right: parent.right
+                leftMargin: 12; rightMargin: 12
+                top: parent.top; topMargin: 10
+            }
+            spacing: 10
 
-        Rectangle {
-            width: parent.width
-            height: cardCol.implicitHeight + 20
-            color: Colors.surface0
-            radius: 8
+            // Status + switch
+            Item {
+                width: parent.width
+                height: 28
 
-            Column {
-                id: cardCol
-                anchors {
-                    left: parent.left; right: parent.right
-                    leftMargin: 12; rightMargin: 12
-                    top: parent.top; topMargin: 10
-                }
-                spacing: 10
-
-                // Status row + toggle
-                Item {
-                    width: parent.width
-                    height: 28
-
-                    Row {
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 8
-
-                        Text {
-                            text: root.running ? "󰖙" : "󰖔"
-                            font.pixelSize: 16
-                            font.family: Colors.fontFamily
-                            color: root.running ? Colors.peach : Colors.overlay0
-                        }
-
-                        Text {
-                            text: root.running ? "Active" : "Inactive"
-                            font.pixelSize: 12
-                            color: root.running ? Colors.text : Colors.overlay0
-                        }
-                    }
-
-                    Rectangle {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 44; height: 24; radius: 12
-                        color: root.running ? Colors.peach : Colors.surface2
-
-                        Behavior on color { ColorAnimation { duration: 150 } }
-
-                        Rectangle {
-                            width: 18; height: 18; radius: 9
-                            anchors.verticalCenter: parent.verticalCenter
-                            x: root.running ? parent.width - width - 3 : 3
-                            color: Colors.base
-
-                            Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.toggle()
-                        }
-                    }
-                }
-
-                Rectangle {
-                    width: parent.width; height: 1
-                    color: Colors.surface1
-                }
-
-                // Day temperature
-                Item {
-                    width: parent.width; height: 16
+                Row {
+                    anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                    spacing: 8
 
                     Text {
-                        anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "󰖨  Day"
-                        font.pixelSize: 12
+                        text: root.running ? "󰖙" : "󰖔"
+                        font.pixelSize: 16
                         font.family: Colors.fontFamily
-                        color: Colors.text
+                        color: root.running ? Colors.peach : Colors.overlay0
                     }
 
                     Text {
-                        anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        text: Math.round(root.dayTemp) + "K"
+                        text: "Night light"
                         font.pixelSize: 12
-                        color: Colors.subtext0
+                        color: root.running ? Colors.text : Colors.overlay1
                     }
                 }
 
-                ValueSlider {
-                    width: parent.width
-                    from: 4000; to: 6500
-                    value: root.dayTemp
+                ToggleSwitch {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    checked: root.running
                     accent: Colors.peach
-                    onMoved: v => root.dayTemp = v
-                    onReleased: root.saveAndRestart()
+                    trackColor: Colors.surface1
+                    onToggled: root.toggle()
+                }
+            }
+
+            Rectangle {
+                width: parent.width; height: 1
+                color: Colors.surface1
+            }
+
+            // Day temperature
+            Item {
+                width: parent.width; height: 16
+
+                Text {
+                    anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                    text: "󰖨  Day"
+                    font.pixelSize: 12
+                    font.family: Colors.fontFamily
+                    color: Colors.text
                 }
 
-                // Night temperature
-                Item {
-                    width: parent.width; height: 16
+                Text {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    text: Math.round(root.dayTemp) + "K"
+                    font.pixelSize: 12
+                    color: Colors.subtext0
+                }
+            }
 
-                    Text {
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "󰖔  Night"
-                        font.pixelSize: 12
-                        font.family: Colors.fontFamily
-                        color: Colors.text
-                    }
+            ValueSlider {
+                width: parent.width
+                from: 4000; to: 6500
+                value: root.dayTemp
+                accent: Colors.peach
+                onMoved: v => root.dayTemp = v
+                onReleased: root.saveAndRestart()
+            }
 
-                    Text {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: Math.round(root.nightTemp) + "K"
-                        font.pixelSize: 12
-                        color: Colors.subtext0
-                    }
+            // Night temperature
+            Item {
+                width: parent.width; height: 16
+
+                Text {
+                    anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                    text: "󰖔  Night"
+                    font.pixelSize: 12
+                    font.family: Colors.fontFamily
+                    color: Colors.text
                 }
 
-                ValueSlider {
-                    width: parent.width
-                    from: 2000; to: 5000
-                    value: root.nightTemp
-                    accent: Colors.peach
-                    onMoved: v => root.nightTemp = v
-                    onReleased: root.saveAndRestart()
+                Text {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    text: Math.round(root.nightTemp) + "K"
+                    font.pixelSize: 12
+                    color: Colors.subtext0
                 }
+            }
+
+            ValueSlider {
+                width: parent.width
+                from: 2000; to: 5000
+                value: root.nightTemp
+                accent: Colors.peach
+                onMoved: v => root.nightTemp = v
+                onReleased: root.saveAndRestart()
             }
         }
     }

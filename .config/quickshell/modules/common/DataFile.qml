@@ -19,8 +19,15 @@ Item {
     required property string name
     // Create the file readable by the owner only (API keys and the like)
     property bool secret: false
+    // Keep the file in $XDG_RUNTIME_DIR instead of data/: it survives a shell
+    // reload or restart, and is gone after a reboot.
+    property bool ephemeral: false
 
-    readonly property string path: Quickshell.shellPath("data/" + name)
+    readonly property string path: {
+        const runtimeDir = ephemeral ? Quickshell.env("XDG_RUNTIME_DIR") : ""
+        return runtimeDir ? runtimeDir + "/quickshell-" + name
+                          : Quickshell.shellPath("data/" + name)
+    }
 
     signal loaded(string text)
 

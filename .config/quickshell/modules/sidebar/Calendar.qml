@@ -1,16 +1,20 @@
 import Quickshell
 import QtQuick
-import QtQuick.Layouts
 import Qs
 
+// Month grid for the current month. Days with todos get a dot; clicking a day
+// selects it in TodoService.
 Item {
     id: root
     implicitHeight: col.implicitHeight
 
+    // "DECEMBER 2026", for the section header
+    readonly property string title: monthNames[calMonth].toUpperCase() + " " + calYear
+
     property var now: new Date()
 
     SystemClock {
-        precision: SystemClock.Seconds
+        precision: SystemClock.Hours
         onDateChanged: root.now = new Date()
     }
 
@@ -29,57 +33,6 @@ Item {
         id: col
         width: parent.width
         spacing: 4
-
-        // Large clock
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-
-            Text {
-                text: Qt.formatDateTime(root.now, "HH:mm")
-                font.pixelSize: 64
-                font.weight: Font.Light
-                color: Colors.text
-                anchors.bottom: parent.bottom
-            }
-
-            Text {
-                text: Qt.formatDateTime(root.now, ":ss")
-                font.pixelSize: 36
-                font.weight: Font.Light
-                color: Colors.subtext0
-                anchors.bottom: parent.bottom
-                bottomPadding: 6
-            }
-        }
-
-        // Date line
-        Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            text: Qt.formatDateTime(root.now, "dddd, MMMM d")
-            font.pixelSize: 13
-            color: Colors.subtext0
-            bottomPadding: 8
-        }
-
-        // Divider
-        Rectangle {
-            width: parent.width
-            height: 1
-            color: Colors.surface1
-        }
-
-        // Month/year header
-        Text {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            text: root.monthNames[root.calMonth] + " " + root.calYear
-            font.pixelSize: 13
-            font.weight: Font.Medium
-            color: Colors.blue
-            topPadding: 6
-            bottomPadding: 4
-        }
 
         // Day-of-week headers
         Row {

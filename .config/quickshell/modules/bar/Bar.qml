@@ -180,6 +180,14 @@ PanelWindow {
                     value: SystemInfo ? SystemInfo.tempCelsius + "°" : "—°"
                 }
 
+                // Notification history — lights up while there is something new
+                NotifPill {
+                    height: root.height
+                    onClicked: (x) => {
+                        Popups.toggle("notifications", x, root.screen)
+                    }
+                }
+
                 // Clock pill
                 ClockPill {
                     height: root.height

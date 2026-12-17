@@ -2,6 +2,8 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import Qs
+import "../.." 1.0
+import "../hue"
 
 PanelWindow {
     id: root
@@ -9,7 +11,14 @@ PanelWindow {
     property bool open: false
 
     visible: open || hideTimer.running
-    onOpenChanged: if (!open) hideTimer.start()
+    onOpenChanged: {
+        if (!open) hideTimer.start()
+        // Opening or closing with the list in view counts as having seen it
+        if (!notifications.collapsed) NotificationService.markRead()
+    }
+
+    // Which sections are folded (data/sidebar.json)
+    SectionStore { id: sections }
 
     Timer {
         id: hideTimer
@@ -68,51 +77,95 @@ PanelWindow {
                 width: scrollArea.width
                 spacing: 16
 
-                ClockCalendar {
-                    width: parent.width
-                }
-
-                SystemStats {
-                    width: parent.width
-                }
-
-BrightnessWidget {
+                Clock {
                     width: parent.width
                     active: root.open
                 }
 
-                WlsunsetWidget {
+                Section {
                     width: parent.width
-                    active: root.open
+                    store: sections; key: "calendar"
+                    label: calendar.title
+                    accent: Colors.blue
+
+                    Calendar { id: calendar; width: parent.width }
                 }
 
-                HueWidget {
+                Section {
+                    id: notifications
+                    visible: NotificationService.history.length > 0
                     width: parent.width
-                    active: root.open
+                    store: sections; key: "notifications"
+                    label: "NOTIFICATIONS"
+                    accent: Colors.peach
+                    summary: NotificationService.history.length
+                             + (NotificationService.unread > 0 ? "  ·  " + NotificationService.unread + " new" : "")
+
+                    actions: Text {
+                        text: "Clear"
+                        font.pixelSize: 11
+                        font.family: Colors.fontFamily
+                        color: clearArea.containsMouse ? Colors.text : Colors.overlay1
+
+                        MouseArea {
+                            id: clearArea
+                            anchors { fill: parent; margins: -4 }
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: NotificationService.clearAll()
+                        }
+                    }
+
+                    NotifWidget { width: parent.width; active: root.open }
                 }
 
-                MediaWidget {
+                Section {
                     width: parent.width
+                    store: sections; key: "system"
+                    label: "SYSTEM"
+                    accent: Colors.blue
+                    summary: "CPU " + Math.round(SystemInfo.cpuPercent) + "%  ·  RAM " + Math.round(SystemInfo.ramPercent) + "%"
+
+                    SystemStats { width: parent.width }
                 }
 
-                WeatherWidget {
+                Section {
                     width: parent.width
+                    store: sections; key: "display"
+                    label: "DISPLAY"
+                    accent: Colors.peach
+                    summary: (brightness.available ? Math.round(brightness.percent * 100) + "%  ·  " : "")
+                             + "Night light " + (nightLight.running ? "on" : "off")
+
+                    BrightnessWidget { id: brightness; width: parent.width; active: root.open }
+                    WlsunsetWidget   { id: nightLight; width: parent.width; active: root.open }
                 }
 
-                RainWidget {
+                Section {
+                    id: lights
                     width: parent.width
+                    store: sections; key: "lights"
+                    label: "LIGHTS"
+                    accent: Colors.yellow
+                    summary: HueService.status !== "ready" ? ""
+                           : HueService.roomsOn === 0 ? "All off"
+                           : HueService.roomsOn + (HueService.roomsOn === 1 ? " room on" : " rooms on")
+
+                    HueControls { width: parent.width; active: root.open && !lights.collapsed }
                 }
 
-                BatteryWidget {
+                Section {
                     width: parent.width
-                }
+                    store: sections; key: "weather"
+                    label: "WEATHER"
+                    accent: Colors.sapphire
+                    summary: (WeatherService.hasData
+                              ? WeatherService.currentIcon + "  " + WeatherService.currentTemp + "°C  ·  " + WeatherService.currentDesc
+                              : "")
+                             + (RainService.hasRain ? "  ·  rain soon" : "")
 
-                NotifWidget {
-                    width: parent.width
-                }
-
-                NotesWidget {
-                    width: parent.width
+                    WeatherWidget { width: parent.width }
+                    RainWidget    { width: parent.width }
                 }
             }
         }

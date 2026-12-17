@@ -5,7 +5,7 @@ import "../modules/common"
 QtObject {
     id: root
 
-    // Currently selected calendar date (drives TodoWidget display)
+    // Currently selected calendar date (set by the sidebar calendar)
     property string selectedDate: Qt.formatDate(new Date(), "yyyy-MM-dd")
 
     property ListModel todoModel: ListModel {}

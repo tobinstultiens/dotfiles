@@ -1,120 +1,49 @@
-import Quickshell.Services.Notifications
 import QtQuick
 import Qs
 import "../.." 1.0
+import "../notifications"
 
-Item {
+// Notification history in the sidebar: the latest few, the rest on demand.
+// The bar's bell popup shows the same list.
+Column {
     id: root
-    implicitHeight: col.implicitHeight
-    visible: NotificationService.model.values.length > 0
 
-    Column {
-        id: col
-        width: parent.width
-        spacing: 0
+    property bool active:  false        // sidebar is open
+    property int  preview: 4
+    property bool showAll: false
 
-        // Header with clear-all button
-        Item {
-            width: parent.width
-            height: sectionRow.implicitHeight + 8
+    readonly property var entries: NotificationService.history
 
-            Row {
-                id: sectionRow
-                width: parent.width
+    onActiveChanged: if (!active) showAll = false
 
-                SectionHeader { width: parent.width - clearBtn.width; label: "NOTIFICATIONS"; accent: Colors.peach }
+    spacing: 6
 
-                Text {
-                    id: clearBtn
-                    text: "Clear"
-                    font.pixelSize: 11
-                    font.family: Colors.fontFamily
-                    color: Colors.overlay1
-                    anchors.verticalCenter: parent.verticalCenter
+    Repeater {
+        model: root.showAll ? root.entries : root.entries.slice(0, root.preview)
 
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: NotificationService.clearAll()
-                    }
-                }
-            }
+        NotifHistoryCard {
+            required property var modelData
+            width: root.width
+            entry: modelData
         }
+    }
 
-        Column {
-            width: parent.width
-            spacing: 6
+    Text {
+        visible: root.entries.length > root.preview
+        width: parent.width
+        horizontalAlignment: Text.AlignHCenter
+        topPadding: 2
+        text: root.showAll ? "Show fewer" : "Show all " + root.entries.length
+        font.pixelSize: 11
+        font.family: Colors.fontFamily
+        color: moreArea.containsMouse ? Colors.text : Colors.overlay1
 
-            Repeater {
-                model: NotificationService.model
-
-                Rectangle {
-                    width: parent.width
-                    implicitHeight: notifContent.implicitHeight + 14
-                    radius: 8
-                    color: Colors.surface0
-
-                    // Urgency bar
-                    Rectangle {
-                        anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
-                        width: 3; radius: 3
-                        color: modelData.urgency === NotificationUrgency.Critical ? Colors.red
-                             : modelData.urgency === NotificationUrgency.Low      ? Colors.overlay0
-                             : Colors.blue
-                    }
-
-                    Column {
-                        id: notifContent
-                        anchors {
-                            left: parent.left; leftMargin: 12
-                            right: parent.right; rightMargin: 10
-                            top: parent.top; topMargin: 10
-                        }
-                        spacing: 2
-
-                        Row {
-                            spacing: 6
-                            Text {
-                                text: modelData.appName || ""
-                                font.pixelSize: 10
-                                font.family: Colors.fontFamily
-                                color: Colors.overlay1
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
-                            Item { width: parent.parent.width - 100; height: 1 }
-                            Text {
-                                text: "󰅙"
-                                font.pixelSize: 12
-                                font.family: Colors.fontFamily
-                                color: Colors.overlay0
-                                anchors.verticalCenter: parent.verticalCenter
-                                MouseArea { anchors.fill: parent; onClicked: modelData.dismiss() }
-                            }
-                        }
-
-                        Text {
-                            width: parent.width
-                            text: modelData.summary || ""
-                            font.pixelSize: 12
-                            font.weight: Font.Medium
-                            font.family: Colors.fontFamily
-                            color: Colors.text
-                            elide: Text.ElideRight
-                            visible: text !== ""
-                        }
-
-                        Text {
-                            width: parent.width
-                            text: modelData.body || ""
-                            font.pixelSize: 11
-                            font.family: Colors.fontFamily
-                            color: Colors.subtext0
-                            elide: Text.ElideRight
-                            maximumLineCount: 2
-                            visible: text !== ""
-                        }
-                    }
-                }
-            }
+        MouseArea {
+            id: moreArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.showAll = !root.showAll
         }
     }
 }

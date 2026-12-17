@@ -32,6 +32,7 @@ ShellRoot {
     BarBluetoothPopup {}
     BarNetworkPopup {}
     BarHuePopup {}
+    BarNotifPopup {}
 
     // One wallpaper renderer per screen — Layer.Background, dual-image crossfade
     Variants {
@@ -111,7 +112,7 @@ ShellRoot {
         function hide(): void   { wps.open = false }
     }
 
-    // qs ipc call popup toggle <power|media|vpn|audio|bluetooth|network|hue>
+    // qs ipc call popup toggle <power|media|vpn|audio|bluetooth|network|hue|notifications>
     IpcHandler {
         target: "popup"
         function toggle(name: string): void { Popups.toggle(name, Popups.x, null) }

@@ -1,21 +1,22 @@
+import Quickshell.Services.UPower
 import QtQuick
-import QtQuick.Layouts
 import Qs
 
+// CPU, memory, disk and uptime, plus the battery on a laptop.
 Item {
     id: root
     implicitHeight: col.implicitHeight
+
+    readonly property UPowerDevice battery: UPower.displayDevice
+    readonly property bool hasBattery: battery !== null && battery.isLaptopBattery
+    readonly property real batteryPercent: hasBattery ? battery.percentage : 0
+    readonly property color batteryColor: batteryPercent < 20 ? Colors.red
+                                        : batteryPercent < 50 ? Colors.yellow : Colors.green
 
     Column {
         id: col
         width: parent.width
         spacing: 6
-
-        SectionHeader {
-            width: parent.width
-            label: "SYSTEM"
-            accent: Colors.blue
-        }
 
         StatRow {
             width: parent.width
@@ -61,6 +62,16 @@ Item {
             value: SystemInfo.uptime
             percent: -1
             barColor: "transparent"
+        }
+
+        StatRow {
+            visible: root.hasBattery
+            width: parent.width
+            icon: root.hasBattery && root.battery.isCharging ? "󰂄" : "󰁹"
+            iconColor: root.batteryColor
+            value: Math.round(root.batteryPercent) + "%"
+            percent: root.batteryPercent
+            barColor: root.batteryColor
         }
     }
 
