@@ -142,6 +142,16 @@ PanelWindow {
                 }
 
                 Section {
+                    width: parent.width
+                    store: sections; key: "screensaver"
+                    label: "SCREENSAVER"
+                    accent: Colors.mauve
+                    summary: idleInhibit.summary
+
+                    IdleInhibitWidget { id: idleInhibit; width: parent.width; active: root.open }
+                }
+
+                Section {
                     id: lights
                     width: parent.width
                     store: sections; key: "lights"
